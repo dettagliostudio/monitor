@@ -4,6 +4,7 @@
 	import type { MonitorGroup } from '$lib/types/group';
 	import type { ScriptDSL } from '$lib/types/script';
 	import type { NotificationChannel, MonitorNotificationInput } from '$lib/types/notification';
+	import { createDefaultNotifications } from '$lib/types/notification';
 	import { getDefaultScript, scriptToJson, jsonToScript } from '$lib/types/script';
 	import { Input, Button, Alert } from '$lib/components/ui';
 	import ScriptBuilder from './ScriptBuilder.svelte';
@@ -14,12 +15,14 @@
 		monitor = null,
 		groups = [],
 		defaultIntervalSeconds = 60,
+		defaultNotificationChannelId = null,
 		onSave,
 		onCancel
 	}: {
 		monitor?: MonitorWithStatus | null;
 		groups?: MonitorGroup[];
 		defaultIntervalSeconds?: number;
+		defaultNotificationChannelId?: string | null;
 		onSave: (data: FormData) => void;
 		onCancel: () => void;
 	} = $props();
@@ -51,7 +54,9 @@
 	let error = $state('');
 
 	let notificationChannels = $state<NotificationChannel[]>([]);
-	let notifications = $state<MonitorNotificationInput[]>([]);
+	let notifications = $state<MonitorNotificationInput[]>(
+		monitor ? [] : createDefaultNotifications(defaultNotificationChannelId)
+	);
 
 	onMount(async () => {
 		try {

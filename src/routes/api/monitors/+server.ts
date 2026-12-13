@@ -1,10 +1,14 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { getAllMonitors, createMonitor, getLastCheck, getUptime24h } from '$lib/server/db/monitors';
-import { getDefaultCheckIntervalSeconds } from '$lib/server/db/settings';
+import {
+	getDefaultCheckIntervalSeconds,
+	getDefaultNotificationChannelId
+} from '$lib/server/db/settings';
 import { setMonitorNotifications } from '$lib/server/db/notifications';
 import type { CreateMonitorInput, MonitorWithStatus } from '$lib/types/monitor';
 import type { MonitorNotificationInput } from '$lib/types/notification';
+import { createDefaultNotifications } from '$lib/types/notification';
 import { validateScript } from '$lib/server/checkers/script';
 
 export const GET: RequestHandler = async ({ platform, locals }) => {
@@ -73,8 +77,10 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 			monitorInput.interval_seconds ?? (await getDefaultCheckIntervalSeconds(db));
 		const monitor = await createMonitor(db, { ...monitorInput, interval_seconds: intervalSeconds });
 
-		if (notifications && notifications.length > 0) {
-			await setMonitorNotifications(db, monitor.id, notifications);
+		const notificationsToApply =
+			notifications ?? createDefaultNotifications(await getDefaultNotificationChannelId(db));
+		if (notificationsToApply.length > 0) {
+			await setMonitorNotifications(db, monitor.id, notificationsToApply);
 		}
 
 		return json(monitor, { status: 201 });

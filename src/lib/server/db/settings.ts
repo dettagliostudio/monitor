@@ -40,3 +40,15 @@ export async function setDefaultCheckIntervalSeconds(
 		.bind(CHECK_INTERVAL_KEY, String(intervalSeconds), new Date().toISOString())
 		.run();
 }
+
+const DEFAULT_NOTIFICATION_CHANNEL_KEY = 'default_notification_channel_id';
+
+// Channel linked to every new monitor unless the request says otherwise.
+export async function getDefaultNotificationChannelId(db: D1Database): Promise<string | null> {
+	const row = await db
+		.prepare('SELECT value FROM app_settings WHERE key = ?')
+		.bind(DEFAULT_NOTIFICATION_CHANNEL_KEY)
+		.first<{ value: string }>();
+
+	return row?.value ? row.value : null;
+}

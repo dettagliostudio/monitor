@@ -76,6 +76,7 @@
 			<MonitorForm
 				groups={data.groups}
 				defaultIntervalSeconds={data.defaultIntervalSeconds}
+				defaultNotificationChannelId={data.defaultNotificationChannelId}
 				onSave={handleSave}
 				onCancel={handleCancel}
 			/>

@@ -87,3 +87,11 @@ export interface VapidKeys {
 	publicKey: string;
 	privateKey: string;
 }
+
+// Subscription applied to a new monitor that has no explicit notification settings
+export function createDefaultNotifications(channelId: string | null): MonitorNotificationInput[] {
+	if (channelId === null) {
+		return [];
+	}
+	return [{ channelId, notifyOn: ['down', 'up'], downtimeThresholdSeconds: 0 }];
+}

@@ -382,3 +382,10 @@ Renamed the dashboard to dsMonitor and replaced the logo.
 - Kept infrastructure names (wrangler `name`, `pingflare.internal`, DB names, `admin@pingflare.app`) and `README.md`.
 - `src/lib/assets/favicon.svg` is no longer referenced; remove when convenient.
 
+Added a default notification channel applied to new monitors.
+- `default_notification_channel_id` in `app_settings` read by `getDefaultNotificationChannelId` in `src/lib/server/db/settings.ts`.
+- `createDefaultNotifications` in `src/lib/types/notification.ts` builds the down/up subscription, tested in `notification.test.ts`.
+- `POST /api/monitors` applies the default when the request has no `notifications` field.
+- `MonitorForm.svelte` preselects the default channel for new monitors, fed by `src/routes/monitors/new/+page.server.ts`.
+- Production: Telegram webhook channel set as default and linked to all existing monitors.
+
