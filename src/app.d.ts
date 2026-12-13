@@ -16,6 +16,7 @@ declare global {
 				DB: D1Database;
 				ASSETS: Fetcher;
 				CRON_SECRET?: string;
+				TG_SECRET?: string;
 			};
 			context: {
 				waitUntil(promise: Promise<unknown>): void;

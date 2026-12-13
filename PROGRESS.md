@@ -369,3 +369,14 @@ Added configurable default check interval for new monitors on the settings page.
 - `src/routes/monitors/new/+page.server.ts` loads the default; `MonitorForm.svelte` uses it to pre-fill new monitors.
 - `src/routes/settings/+page.svelte`: added Monitoring section to edit the default.
 - Existing monitors keep their interval.
+
+Added Telegram notification channel via the tgnot relay, with topic and chat settings.
+- Added `src/lib/server/notifications/telegram.ts` posting plain text to the relay with `TG_SECRET` as bearer, `thread` and optional `chat` query params; tested in `telegram.test.ts`.
+- Added `telegram` type to `src/lib/types/notification.ts`, `src/routes/api/notification-channels/+server.ts`, `NotificationChannelForm.svelte` and `NotificationChannelCard.svelte`.
+- `TG_SECRET` read from `platform.env` and threaded through `sendNotifications`, `sendTestNotification`, `runAllActiveChecks` and the cron/check/test routes; typed in `src/app.d.ts` and `src/worker.ts`.
+- Added `telegram_thread_id` and `telegram_chat_id` to `app_settings` helpers in `src/lib/server/db/settings.ts` with validation, tested in `settings.test.ts`.
+- Added `GET/PUT /api/settings/telegram-thread` in `src/routes/api/settings/telegram-thread/+server.ts`.
+- `src/routes/settings/+page.svelte`: Telegram section for topic and chat ID.
+- Secret must be set with `wrangler secret put TG_SECRET`, not in `wrangler.toml`.
+- TODO: verify live delivery after deploy; old Generic Webhook channels pointing at the relay will double-post and should be deleted.
+

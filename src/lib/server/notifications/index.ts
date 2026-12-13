@@ -14,10 +14,12 @@ import {
 	parseChannelConfig,
 	removePushSubscription
 } from '$lib/server/db/notifications';
+import { getTelegramChatId, getTelegramThreadId } from '$lib/server/db/settings';
 import { sendSlackNotification } from './slack';
 import { sendDiscordNotification } from './discord';
 import { sendWebhookNotification } from './webhook';
 import { sendWebPushNotifications } from './webpush';
+import { sendTelegramNotification } from './telegram';
 
 interface SendNotificationsResult {
 	sent: number;
@@ -31,7 +33,8 @@ export async function sendNotifications(
 	oldStatus: MonitorStatus | null,
 	newStatus: MonitorStatus,
 	incident: Incident | null,
-	applicationServerUrl: string
+	applicationServerUrl: string,
+	telegramSecret?: string
 ): Promise<SendNotificationsResult> {
 	const channels = await getChannelsForMonitor(db, monitor.id);
 	if (channels.length === 0) {
@@ -45,7 +48,13 @@ export async function sendNotifications(
 		.filter((channel) => shouldNotify(channel, newStatus, incident))
 		.map(async (channel) => {
 			try {
-				const sendResult = await sendToChannel(db, channel, payload, applicationServerUrl);
+				const sendResult = await sendToChannel(
+					db,
+					channel,
+					payload,
+					applicationServerUrl,
+					telegramSecret
+				);
 				if (sendResult.success) {
 					result.sent++;
 				} else {
@@ -129,7 +138,8 @@ async function sendToChannel(
 	db: D1Database,
 	channel: NotificationChannel,
 	payload: NotificationPayload,
-	applicationServerUrl: string
+	applicationServerUrl: string,
+	telegramSecret?: string
 ): Promise<{ success: boolean; error?: string }> {
 	const config = parseChannelConfig(channel);
 
@@ -142,6 +152,14 @@ async function sendToChannel(
 
 		case 'webhook':
 			return sendWebhookNotification(config as WebhookConfig, payload);
+
+		case 'telegram': {
+			const target = {
+				threadId: await getTelegramThreadId(db),
+				chatId: await getTelegramChatId(db)
+			};
+			return sendTelegramNotification(telegramSecret, target, payload);
+		}
 
 		case 'webpush': {
 			const subscriptions = await getPushSubscriptions(db);
@@ -181,7 +199,8 @@ async function sendToChannel(
 export async function sendTestNotification(
 	db: D1Database,
 	channel: NotificationChannel,
-	applicationServerUrl: string
+	applicationServerUrl: string,
+	telegramSecret?: string
 ): Promise<{ success: boolean; error?: string }> {
 	const testPayload: NotificationPayload = {
 		monitorId: 'test-monitor-id',
@@ -195,5 +214,5 @@ export async function sendTestNotification(
 		incidentDuration: null
 	};
 
-	return sendToChannel(db, channel, testPayload, applicationServerUrl);
+	return sendToChannel(db, channel, testPayload, applicationServerUrl, telegramSecret);
 }

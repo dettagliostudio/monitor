@@ -19,7 +19,10 @@ export type RunAllChecksResult =
 			results: unknown[];
 	  };
 
-export async function runAllActiveChecks(db: D1Database): Promise<RunAllChecksResult> {
+export async function runAllActiveChecks(
+	db: D1Database,
+	telegramSecret?: string
+): Promise<RunAllChecksResult> {
 	const monitors = await getActiveMonitors(db);
 
 	if (monitors.length === 0) {
@@ -51,7 +54,8 @@ export async function runAllActiveChecks(db: D1Database): Promise<RunAllChecksRe
 						previousStatus,
 						result.status,
 						null, // incident tracking to be implemented
-						'mailto:admin@pingflare.app'
+						'mailto:admin@pingflare.app',
+						telegramSecret
 					);
 				} catch (err) {
 					console.error(`Failed to send notifications for ${monitor.name}:`, err);

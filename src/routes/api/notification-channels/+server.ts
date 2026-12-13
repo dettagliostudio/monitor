@@ -9,7 +9,13 @@ import type {
 	NotificationChannelType
 } from '$lib/types/notification';
 
-const VALID_TYPES: NotificationChannelType[] = ['webhook', 'slack', 'discord', 'webpush'];
+const VALID_TYPES: NotificationChannelType[] = [
+	'webhook',
+	'slack',
+	'discord',
+	'webpush',
+	'telegram'
+];
 
 export const GET: RequestHandler = async ({ platform, locals }) => {
 	if (!locals.user) {

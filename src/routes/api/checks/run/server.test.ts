@@ -29,11 +29,11 @@ describe('POST /api/checks/run', () => {
 		const db = {};
 		const response = await POST(
 			buildEvent({
-				platform: { env: { DB: db } } as never,
+				platform: { env: { DB: db, TG_SECRET: 'tg-secret' } } as never,
 				locals: { user: { id: 'u1' } } as never
 			})
 		);
 		expect(response.status).toBe(200);
-		expect(runAllActiveChecks).toHaveBeenCalledWith(db);
+		expect(runAllActiveChecks).toHaveBeenCalledWith(db, 'tg-secret');
 	});
 });

@@ -1,6 +1,9 @@
 import type { MonitorStatus } from './monitor';
 
-export type NotificationChannelType = 'webhook' | 'slack' | 'discord' | 'webpush';
+export type NotificationChannelType = 'webhook' | 'slack' | 'discord' | 'webpush' | 'telegram';
+
+// Destination and credentials come from the TG_SECRET environment variable
+export type TelegramConfig = Record<string, never>;
 
 export interface SlackConfig {
 	webhookUrl: string;
@@ -21,7 +24,8 @@ export interface WebPushConfig {
 	subscriptionId: string | null;
 }
 
-export type NotificationChannelConfig = SlackConfig | DiscordConfig | WebhookConfig | WebPushConfig;
+export type NotificationChannelConfig =
+	SlackConfig | DiscordConfig | WebhookConfig | WebPushConfig | TelegramConfig;
 
 export interface NotificationChannel {
 	id: string;
