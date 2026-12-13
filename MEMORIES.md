@@ -66,7 +66,8 @@ API Endpoints
 
 - GET/POST /api/monitors - List/create monitors
 - GET/PUT/DELETE /api/monitors/[id] - Single monitor CRUD
-- GET /api/cron - Trigger health checks (manual or cron)
+- GET /api/cron - Trigger health checks (scheduler only, X-Cron-Secret)
+- POST /api/checks/run - Run health checks for dashboard button (session auth)
 - GET /api/status - Status endpoint (public, queries D1 directly)
 - GET/POST /api/groups - List/create monitor groups
 - GET/PUT/DELETE /api/groups/[id] - Single group CRUD
@@ -97,6 +98,8 @@ Authentication
 - Public API: /api/public/*, /api/auth/*
 - Protected API: all other endpoints require authenticated session
 - /api/cron: requires CRON_SECRET env var, validates X-Cron-Secret header (internal scheduled handler only)
+- Browser must never call /api/cron or hold CRON_SECRET; dashboard uses /api/checks/run (session auth)
+- Shared check run logic: src/lib/server/checks/run-all.ts (used by cron and checks/run)
 - /api/status: requires auth (returns all monitors, use /api/public/status for public data)
 - CRON_SECRET: required secret for cron, set via `wrangler secret put CRON_SECRET`
 

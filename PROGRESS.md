@@ -355,3 +355,9 @@ Fixed critical API authentication vulnerability - all admin endpoints now requir
 - wrangler.toml: documented CRON_SECRET requirement
 - README.md: added CRON_SECRET setup instructions to Quick Start
 - Public endpoints: /api/public/*, /api/auth/*
+
+Fixed "Run checks" dashboard button returning 403 by moving manual runs to a session-authenticated endpoint.
+- Added `runAllActiveChecks` in `src/lib/server/checks/run-all.ts` shared by cron and manual runs.
+- Added `POST /api/checks/run` in `src/routes/api/checks/run/+server.ts` with session check and unit tests in `src/routes/api/checks/run/server.test.ts`.
+- Simplified `src/routes/api/cron/+server.ts` to secret check plus call to shared function.
+- Changed `runChecksNow` in `src/routes/+page.svelte` to POST `/api/checks/run`.

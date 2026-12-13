@@ -40,7 +40,7 @@
 	async function runChecksNow() {
 		runningChecks = true;
 		try {
-			const response = await fetch('/api/cron');
+			const response = await fetch('/api/checks/run', { method: 'POST' });
 			if (!response.ok) throw new Error('Failed to run checks');
 			await loadMonitors();
 		} catch (err) {
