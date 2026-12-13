@@ -1,6 +1,5 @@
 <script lang="ts">
 	import '../app.css';
-	import favicon from '$lib/assets/favicon.svg';
 	import { pwaInfo } from 'virtual:pwa-info';
 	import ReloadPrompt from '$lib/components/ReloadPrompt.svelte';
 
@@ -8,7 +7,7 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" href="/favicon.png" />
 	{#if pwaInfo}
 		<link rel="manifest" href={pwaInfo.webManifest.href} />
 	{/if}

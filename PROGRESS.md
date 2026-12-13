@@ -375,3 +375,10 @@ Removed the native Telegram notification channel and its settings in favor of Ge
 - Removed `src/routes/api/settings/telegram-thread/+server.ts` and the Telegram section of `src/routes/settings/+page.svelte`.
 - Kept `migrations/0002_telegram_channel_type.sql` because it is already committed; it only widens the `notification_channels.type` CHECK and is harmless.
 
+Renamed the dashboard to dsMonitor and replaced the logo.
+- Replaced visible "Pingflare" text in page titles, Header, login, setup, PublicLayout footer, push notification titles, MonitorForm prompt and health check user agent.
+- Logo from `static/favicon.png` used in Header, login, setup and as favicon in `src/routes/+layout.svelte`.
+- Regenerated `static/pwa-192x192.png`, `static/pwa-512x512.png` and `static/pwa-maskable-512x512.png`; manifest name in `vite.config.ts`.
+- Kept infrastructure names (wrangler `name`, `pingflare.internal`, DB names, `admin@pingflare.app`) and `README.md`.
+- `src/lib/assets/favicon.svg` is no longer referenced; remove when convenient.
+

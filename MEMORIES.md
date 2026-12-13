@@ -18,7 +18,7 @@ Build & Deploy
 
 Project Context
 
-- Name: pingflare - Cloudflare-native uptime monitoring solution
+- Name: dsMonitor (repo and infra still named pingflare) - Cloudflare-native uptime monitoring solution
 - Goal: Monitor ~30 services on Hetzner dedicated server from external Cloudflare infrastructure
 - Inspiration: Uptime Kuma but serverless on Cloudflare ecosystem
 - Deployed at: https://pingflare.pages.dev

@@ -59,7 +59,7 @@
 </script>
 
 <svelte:head>
-	<title>Add Monitor - Pingflare</title>
+	<title>Add Monitor - dsMonitor</title>
 </svelte:head>
 
 <AppShell user={data.user}>

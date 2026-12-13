@@ -15,9 +15,9 @@ export default defineConfig({
 				includeVersionFile: true
 			},
 			manifest: {
-				name: 'Pingflare',
-				short_name: 'Pingflare',
-				description: 'Pingflare Application',
+				name: 'dsMonitor',
+				short_name: 'dsMonitor',
+				description: 'dsMonitor Application',
 				theme_color: '#ffffff',
 				background_color: '#ffffff',
 				display: 'standalone',

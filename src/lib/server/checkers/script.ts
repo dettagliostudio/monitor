@@ -26,7 +26,7 @@ interface StepResult {
 }
 
 /**
- * Pingflare Health Check DSL
+ * dsMonitor Health Check DSL
  *
  * A simple JSON-based language for complex health checks.
  *
@@ -215,7 +215,7 @@ async function executeStep(
 
 		// Interpolate headers
 		const headers: Record<string, string> = {
-			'User-Agent': 'Pingflare/1.0 Health Check'
+			'User-Agent': 'dsMonitor/1.0 Health Check'
 		};
 		if (step.request.headers) {
 			for (const [key, value] of Object.entries(step.request.headers)) {

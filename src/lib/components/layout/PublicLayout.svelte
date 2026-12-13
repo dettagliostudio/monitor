@@ -37,7 +37,7 @@
 	<!-- Footer -->
 	<footer class="border-t border-gray-200 bg-white py-6">
 		<div class="mx-auto max-w-4xl px-4 text-center text-sm text-gray-500 sm:px-6">
-			Powered by <a href="https://pingflare.app" class="text-blue-600 hover:underline">Pingflare</a>
+			Powered by dsMonitor
 		</div>
 	</footer>
 </div>

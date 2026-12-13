@@ -162,7 +162,7 @@
 </script>
 
 <svelte:head>
-	<title>Settings - Pingflare</title>
+	<title>Settings - dsMonitor</title>
 </svelte:head>
 
 <AppShell user={data.user}>
