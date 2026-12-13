@@ -38,7 +38,7 @@ Directory Structure
 - src/lib/utils/ - Utility functions (format.ts)
 - src/lib/server/checkers/ - Health check implementations (script.ts executor, index.ts orchestrator)
 - src/lib/server/db/ - Database operations (monitors.ts, auth.ts, notifications.ts)
-- src/lib/server/notifications/ - Notification senders (slack.ts, discord.ts, webhook.ts, webpush.ts, telegram.ts, index.ts)
+- src/lib/server/notifications/ - Notification senders (slack.ts, discord.ts, webhook.ts, webpush.ts, index.ts)
 - src/lib/types/ - TypeScript interfaces (monitor.ts, auth.ts, script.ts, notification.ts)
 - src/routes/ - SvelteKit pages (dashboard, /login, /setup, /settings, /monitors/new, /monitors/[id]/edit, /notifications)
 - src/routes/api/ - REST API endpoints
@@ -55,12 +55,12 @@ Database Schema
 - incidents: id, title, status, group_id (FK), created_at, resolved_at
 - incident_updates: id, incident_id (FK), status, message, created_at
 - daily_status: monitor_id, date, total_checks, up_checks, down_checks, degraded_checks, downtime_minutes
-- notification_channels: id, type (webhook/slack/discord/webpush/telegram), name, config (JSON), active, created_at
+- notification_channels: id, type (webhook/slack/discord/webpush), name, config (JSON), active, created_at
 - monitor_notifications: monitor_id, channel_id, notify_on (CSV), downtime_threshold_s (junction table)
 - push_subscriptions: id, endpoint (unique), p256dh, auth, user_agent, created_at
 - users: id, name, email (unique), password_hash, role, created_at, updated_at, last_login_at
 - sessions: id, user_id (FK), expires_at, created_at
-- app_settings: key, value, updated_at (keys: default_check_interval_seconds, telegram_thread_id, telegram_chat_id)
+- app_settings: key, value, updated_at
 
 API Endpoints
 
@@ -69,7 +69,6 @@ API Endpoints
 - GET /api/cron - Trigger health checks (scheduler only, X-Cron-Secret)
 - POST /api/checks/run - Run health checks for dashboard button (session auth)
 - GET/PUT /api/settings/check-interval - Default interval for new monitors (app_settings key default_check_interval_seconds)
-- GET/PUT /api/settings/telegram-thread - Telegram topic and optional chat ID for telegram channels
 - GET /api/status - Status endpoint (public, queries D1 directly)
 - GET/POST /api/groups - List/create monitor groups
 - GET/PUT/DELETE /api/groups/[id] - Single group CRUD
@@ -191,7 +190,3 @@ Not Yet Implemented
 User Preferences
 
 - Never include "Claude" or "Claude Code" or co author tags in any git commit messages.
-
-Secrets
-- TG_SECRET: Telegram relay bearer token, set with wrangler secret put (never in wrangler.toml [vars])
-- Telegram relay: https://tgnot.sammosna.workers.dev/ accepts ?thread= and ?chat=, plain text body

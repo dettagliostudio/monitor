@@ -41,12 +41,7 @@ export const POST: RequestHandler = async ({ params, platform, url, locals }) =>
 	}
 
 	const applicationServerUrl = `mailto:admin@${url.hostname}`;
-	const result = await sendTestNotification(
-		platform.env.DB,
-		channel,
-		applicationServerUrl,
-		platform.env.TG_SECRET
-	);
+	const result = await sendTestNotification(platform.env.DB, channel, applicationServerUrl);
 
 	if (!result.success) {
 		return json({ error: result.error ?? 'Failed to send test notification' }, { status: 500 });

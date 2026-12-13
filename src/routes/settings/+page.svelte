@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
 	import { AppShell, Container, PageHeader } from '$lib/components/layout';
-	import { Card, Input, Select, Button, Alert } from '$lib/components/ui';
+	import { Card, Input, Button, Alert } from '$lib/components/ui';
 
 	let { data }: { data: PageData } = $props();
 
@@ -45,64 +45,6 @@
 	}
 
 	onMount(loadCheckInterval);
-
-	// Telegram topic form
-	let telegramThreadId = $state('');
-	let telegramChatId = $state('');
-	let telegramTopicOptions = $state<{ value: string; label: string }[]>([]);
-	let telegramError = $state('');
-	let telegramSuccess = $state('');
-	let savingTelegram = $state(false);
-
-	async function loadTelegramThread() {
-		const response = await fetch('/api/settings/telegram-thread');
-		if (!response.ok) return;
-
-		const result = (await response.json()) as {
-			thread_id: number;
-			chat_id: string | null;
-			topics: { id: number; label: string }[];
-		};
-		telegramThreadId = result.thread_id.toString();
-		telegramChatId = result.chat_id ?? '';
-		telegramTopicOptions = result.topics.map((topic) => ({
-			value: topic.id.toString(),
-			label: topic.label
-		}));
-	}
-
-	onMount(loadTelegramThread);
-
-	async function handleTelegramSubmit(e: Event) {
-		e.preventDefault();
-		telegramError = '';
-		telegramSuccess = '';
-		savingTelegram = true;
-
-		try {
-			const response = await fetch('/api/settings/telegram-thread', {
-				method: 'PUT',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					thread_id: Number(telegramThreadId),
-					chat_id: telegramChatId.trim() || null
-				})
-			});
-
-			const result = (await response.json()) as { error?: string };
-
-			if (!response.ok) {
-				telegramError = result.error || 'Failed to save Telegram topic';
-				return;
-			}
-
-			telegramSuccess = 'Telegram topic saved';
-		} catch {
-			telegramError = 'An error occurred. Please try again.';
-		} finally {
-			savingTelegram = false;
-		}
-	}
 
 	async function handleCheckIntervalSubmit(e: Event) {
 		e.preventDefault();
@@ -359,56 +301,6 @@
 
 					<Button type="submit" loading={savingCheckInterval}>
 						{savingCheckInterval ? 'Saving...' : 'Save Interval'}
-					</Button>
-				</form>
-			</Card>
-
-			<!-- Telegram Section -->
-			<Card>
-				{#snippet header()}
-					<h2 class="text-lg font-semibold text-gray-900">Telegram</h2>
-				{/snippet}
-
-				{#if telegramError}
-					<div class="mb-4">
-						<Alert variant="error" dismissible ondismiss={() => (telegramError = '')}
-							>{telegramError}</Alert
-						>
-					</div>
-				{/if}
-
-				{#if telegramSuccess}
-					<div class="mb-4">
-						<Alert variant="success" dismissible ondismiss={() => (telegramSuccess = '')}
-							>{telegramSuccess}</Alert
-						>
-					</div>
-				{/if}
-
-				<form onsubmit={handleTelegramSubmit} class="space-y-4">
-					<Input
-						type="text"
-						name="telegramChatId"
-						label="Chat ID"
-						placeholder="-1001234567890"
-						helper="Leave empty to use the relay's default chat. The topic applies only to the default chat."
-						bind:value={telegramChatId}
-					/>
-
-					<div>
-						<Select
-							name="telegramThreadId"
-							label="Group topic"
-							options={telegramTopicOptions}
-							bind:value={telegramThreadId}
-						/>
-						<p class="mt-1 text-xs text-gray-500">
-							Topic of the Telegram group where Telegram channels post.
-						</p>
-					</div>
-
-					<Button type="submit" loading={savingTelegram}>
-						{savingTelegram ? 'Saving...' : 'Save Topic'}
 					</Button>
 				</form>
 			</Card>

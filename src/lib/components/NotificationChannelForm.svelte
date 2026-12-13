@@ -19,7 +19,6 @@
 	let webhookUrl = $state('');
 	let webhookMethod: 'GET' | 'POST' = $state('POST');
 	let webhookHeaders = $state('');
-	let webhookBodyTemplate = $state('');
 	let webpushSubscriptionId = $state<string | null>(null);
 
 	// Dynamic placeholder for name based on type
@@ -27,8 +26,7 @@
 		slack: 'e.g., Slack #devops',
 		discord: 'e.g., Discord #alerts',
 		webhook: 'e.g., PagerDuty Integration',
-		webpush: 'e.g., My Browser',
-		telegram: 'e.g., Telegram group'
+		webpush: 'e.g., My Browser'
 	};
 	let namePlaceholder = $derived(namePlaceholders[type]);
 
@@ -42,8 +40,7 @@
 	const typeOptions = [
 		{ value: 'slack', label: 'Slack' },
 		{ value: 'discord', label: 'Discord' },
-		{ value: 'webhook', label: 'Generic Webhook' },
-		{ value: 'telegram', label: 'Telegram group' }
+		{ value: 'webhook', label: 'Generic Webhook' }
 		// webpush is intentionally excluded - it's auto-created when enabling browser notifications
 	];
 
@@ -64,7 +61,6 @@
 					webhookUrl = config.url ?? '';
 					webhookMethod = config.method ?? 'POST';
 					webhookHeaders = config.headers ? JSON.stringify(config.headers, null, 2) : '';
-					webhookBodyTemplate = config.bodyTemplate ?? '';
 				} else if (channel.type === 'webpush') {
 					webpushSubscriptionId = config.subscriptionId ?? null;
 				}
@@ -84,11 +80,8 @@
 				return {
 					url: webhookUrl,
 					method: webhookMethod,
-					headers: webhookHeaders ? JSON.parse(webhookHeaders) : undefined,
-					bodyTemplate: webhookBodyTemplate || undefined
+					headers: webhookHeaders ? JSON.parse(webhookHeaders) : undefined
 				};
-			case 'telegram':
-				return {};
 			case 'webpush':
 				return { subscriptionId: webpushSubscriptionId };
 		}
@@ -262,26 +255,6 @@
 							placeholder={'{"Authorization": "Bearer token"}'}
 						></textarea>
 					</div>
-					<div>
-						<label for="webhookBodyTemplate" class="block text-sm font-medium text-gray-700"
-							>Body template (optional, plain text)</label
-						>
-						<textarea
-							id="webhookBodyTemplate"
-							bind:value={webhookBodyTemplate}
-							rows={4}
-							class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 font-mono text-sm transition-colors focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:ring-offset-0"
-							placeholder={'{{monitor_name}} is {{status}}\n{{url}} {{error}}'}
-						></textarea>
-						<p class="mt-1 text-xs text-gray-500">
-							Empty sends the default JSON body. Variables: monitor_name, monitor_id, status,
-							previous_status, url, response_time_ms, error, timestamp, incident_duration.
-						</p>
-					</div>
-				{:else if type === 'telegram'}
-					<p class="rounded-lg bg-sky-50 p-3 text-sm text-sky-800">
-						Messages go to the group chat configured on the server (TG_SECRET). Nothing to fill in.
-					</p>
 				{/if}
 			{/if}
 

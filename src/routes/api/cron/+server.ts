@@ -18,5 +18,5 @@ export const GET: RequestHandler = async ({ platform, request }) => {
 		return json({ error: 'Database not available' }, { status: 500 });
 	}
 
-	return json(await runAllActiveChecks(platform.env.DB, platform.env.TG_SECRET));
+	return json(await runAllActiveChecks(platform.env.DB));
 };

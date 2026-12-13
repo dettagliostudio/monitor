@@ -15,7 +15,6 @@ interface Env {
 	ASSETS: Fetcher;
 	ENVIRONMENT?: string;
 	CRON_SECRET?: string;
-	TG_SECRET?: string;
 }
 
 export default {

@@ -26,16 +26,14 @@
 		slack: 'Slack',
 		discord: 'Discord',
 		webhook: 'Webhook',
-		webpush: 'Web Push',
-		telegram: 'Telegram'
+		webpush: 'Web Push'
 	};
 
 	const typeColors: Record<NotificationChannelType, string> = {
 		slack: 'bg-purple-100 text-purple-800',
 		discord: 'bg-indigo-100 text-indigo-800',
 		webhook: 'bg-gray-100 text-gray-800',
-		webpush: 'bg-blue-100 text-blue-800',
-		telegram: 'bg-sky-100 text-sky-800'
+		webpush: 'bg-blue-100 text-blue-800'
 	};
 
 	let config = $derived(() => {
@@ -57,9 +55,6 @@
 		}
 		if (channel.type === 'webpush') {
 			return 'Browser Push';
-		}
-		if (channel.type === 'telegram') {
-			return 'Group chat via relay';
 		}
 		return '';
 	}
