@@ -1,4 +1,4 @@
-name = "pingflare"
+name = "monitor"
 main = "dist/_worker.js"
 compatibility_date = "2025-11-17"
 compatibility_flags = ["nodejs_compat"]
@@ -10,8 +10,8 @@ directory = "dist"
 # D1 Database binding
 [[d1_databases]]
 binding = "DB"
-database_name = "pingflare-db"
-database_id = "ba9bdc5e-7f72-42b8-9d69-8b8a17bd2cdb"
+database_name = "monitor-db"
+database_id = "718c82f2-bd6b-4a67-b63e-44d71590289b"
 migrations_dir = "migrations"
 
 # Cron triggers - runs health checks every minute

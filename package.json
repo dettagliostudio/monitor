@@ -1,5 +1,5 @@
 {
-	"name": "pingflare",
+	"name": "monitor",
 	"version": "0.0.1",
 	"description": "Cloudflare-native uptime monitoring solution with public status pages",
 	"devDependencies": {
