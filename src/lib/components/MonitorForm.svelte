@@ -13,11 +13,13 @@
 	let {
 		monitor = null,
 		groups = [],
+		defaultIntervalSeconds = 60,
 		onSave,
 		onCancel
 	}: {
 		monitor?: MonitorWithStatus | null;
 		groups?: MonitorGroup[];
+		defaultIntervalSeconds?: number;
 		onSave: (data: FormData) => void;
 		onCancel: () => void;
 	} = $props();
@@ -33,7 +35,9 @@
 
 	let name = $state(monitor?.name ?? '');
 	let groupId = $state(monitor?.group_id ?? (groups.length > 0 ? groups[0].id : ''));
-	let intervalSeconds = $state(monitor?.interval_seconds?.toString() ?? '60');
+	let intervalSeconds = $state(
+		monitor?.interval_seconds?.toString() ?? defaultIntervalSeconds.toString()
+	);
 	let timeoutMs = $state(monitor?.timeout_ms?.toString() ?? '30000');
 	let active = $state(monitor?.active !== 0);
 

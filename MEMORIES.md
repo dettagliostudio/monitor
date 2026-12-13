@@ -68,6 +68,7 @@ API Endpoints
 - GET/PUT/DELETE /api/monitors/[id] - Single monitor CRUD
 - GET /api/cron - Trigger health checks (scheduler only, X-Cron-Secret)
 - POST /api/checks/run - Run health checks for dashboard button (session auth)
+- GET/PUT /api/settings/check-interval - Default interval for new monitors (app_settings key default_check_interval_seconds)
 - GET /api/status - Status endpoint (public, queries D1 directly)
 - GET/POST /api/groups - List/create monitor groups
 - GET/PUT/DELETE /api/groups/[id] - Single group CRUD

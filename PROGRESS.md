@@ -361,3 +361,11 @@ Fixed "Run checks" dashboard button returning 403 by moving manual runs to a ses
 - Added `POST /api/checks/run` in `src/routes/api/checks/run/+server.ts` with session check and unit tests in `src/routes/api/checks/run/server.test.ts`.
 - Simplified `src/routes/api/cron/+server.ts` to secret check plus call to shared function.
 - Changed `runChecksNow` in `src/routes/+page.svelte` to POST `/api/checks/run`.
+
+Added configurable default check interval for new monitors on the settings page.
+- Added `src/lib/server/db/settings.ts` with get/set of `default_check_interval_seconds` in `app_settings` and pure validation (10 to 86400, whole number), tested in `src/lib/server/db/settings.test.ts`.
+- Added `GET/PUT /api/settings/check-interval` in `src/routes/api/settings/check-interval/+server.ts`.
+- `POST /api/monitors` falls back to the stored default when `interval_seconds` is omitted.
+- `src/routes/monitors/new/+page.server.ts` loads the default; `MonitorForm.svelte` uses it to pre-fill new monitors.
+- `src/routes/settings/+page.svelte`: added Monitoring section to edit the default.
+- Existing monitors keep their interval.

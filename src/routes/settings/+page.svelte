@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
 	import { AppShell, Container, PageHeader } from '$lib/components/layout';
 	import { Card, Input, Button, Alert } from '$lib/components/ui';
@@ -28,6 +29,50 @@
 	let passwordError = $state('');
 	let passwordSuccess = $state('');
 	let savingPassword = $state(false);
+
+	// Monitoring form
+	let checkInterval = $state('60');
+	let checkIntervalError = $state('');
+	let checkIntervalSuccess = $state('');
+	let savingCheckInterval = $state(false);
+
+	async function loadCheckInterval() {
+		const response = await fetch('/api/settings/check-interval');
+		if (!response.ok) return;
+
+		const result = (await response.json()) as { interval_seconds: number };
+		checkInterval = result.interval_seconds.toString();
+	}
+
+	onMount(loadCheckInterval);
+
+	async function handleCheckIntervalSubmit(e: Event) {
+		e.preventDefault();
+		checkIntervalError = '';
+		checkIntervalSuccess = '';
+		savingCheckInterval = true;
+
+		try {
+			const response = await fetch('/api/settings/check-interval', {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ interval_seconds: Number(checkInterval) })
+			});
+
+			const result = (await response.json()) as { error?: string };
+
+			if (!response.ok) {
+				checkIntervalError = result.error || 'Failed to save check interval';
+				return;
+			}
+
+			checkIntervalSuccess = 'Default check interval saved';
+		} catch {
+			checkIntervalError = 'An error occurred. Please try again.';
+		} finally {
+			savingCheckInterval = false;
+		}
+	}
 
 	async function handleProfileSubmit(e: Event) {
 		e.preventDefault();
@@ -215,6 +260,47 @@
 
 					<Button type="submit" loading={savingPassword}>
 						{savingPassword ? 'Updating...' : 'Update Password'}
+					</Button>
+				</form>
+			</Card>
+
+			<!-- Monitoring Section -->
+			<Card>
+				{#snippet header()}
+					<h2 class="text-lg font-semibold text-gray-900">Monitoring</h2>
+				{/snippet}
+
+				{#if checkIntervalError}
+					<div class="mb-4">
+						<Alert variant="error" dismissible ondismiss={() => (checkIntervalError = '')}
+							>{checkIntervalError}</Alert
+						>
+					</div>
+				{/if}
+
+				{#if checkIntervalSuccess}
+					<div class="mb-4">
+						<Alert variant="success" dismissible ondismiss={() => (checkIntervalSuccess = '')}
+							>{checkIntervalSuccess}</Alert
+						>
+					</div>
+				{/if}
+
+				<form onsubmit={handleCheckIntervalSubmit} class="space-y-4">
+					<Input
+						type="number"
+						name="checkInterval"
+						label="Default Check Interval (seconds)"
+						helper="Pre-filled when adding a new monitor. Existing monitors are not changed."
+						min={10}
+						max={86400}
+						step={1}
+						required
+						bind:value={checkInterval}
+					/>
+
+					<Button type="submit" loading={savingCheckInterval}>
+						{savingCheckInterval ? 'Saving...' : 'Save Interval'}
 					</Button>
 				</form>
 			</Card>

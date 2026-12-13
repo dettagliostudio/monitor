@@ -73,7 +73,12 @@
 		{/if}
 
 		<Card padding="lg">
-			<MonitorForm groups={data.groups} onSave={handleSave} onCancel={handleCancel} />
+			<MonitorForm
+				groups={data.groups}
+				defaultIntervalSeconds={data.defaultIntervalSeconds}
+				onSave={handleSave}
+				onCancel={handleCancel}
+			/>
 		</Card>
 
 		{#if saving}
