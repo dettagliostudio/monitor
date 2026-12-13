@@ -1,23 +1,52 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import type { MonitorWithStatus } from '$lib/types/monitor';
+	import type { MonitorGroup } from '$lib/types/group';
 	import type { PageData } from './$types';
 	import { AppShell, Container, PageHeader } from '$lib/components/layout';
-	import { Card, Button, Spinner, Alert } from '$lib/components/ui';
+	import { Card, Button, Spinner, Alert, Badge, IconButton } from '$lib/components/ui';
 	import MonitorCard from '$lib/components/MonitorCard.svelte';
+	import { groupMonitorsByGroup, getDisplayUrl, getFirstStepUrl } from '$lib/utils/monitor-view';
+	import { formatTime, formatResponseTime, formatUptime } from '$lib/utils/format';
 
 	let { data }: { data: PageData } = $props();
 
+	type ViewMode = 'cards' | 'table';
+	const VIEW_STORAGE_KEY = 'dashboard-view';
+
 	let monitors = $state<MonitorWithStatus[]>([]);
+	let groups = $state<MonitorGroup[]>([]);
+	let view = $state<ViewMode>('cards');
 	let loading = $state(true);
 	let error = $state('');
 	let runningChecks = $state(false);
 	let refreshInterval: ReturnType<typeof setInterval> | null = null;
 
+	let sections = $derived(groupMonitorsByGroup(monitors, groups));
+
+	onMount(() => {
+		const stored = localStorage.getItem(VIEW_STORAGE_KEY);
+		if (stored === 'cards' || stored === 'table') {
+			view = stored;
+		}
+	});
+
+	function setView(mode: ViewMode) {
+		view = mode;
+		localStorage.setItem(VIEW_STORAGE_KEY, mode);
+	}
+
 	async function loadMonitors() {
 		try {
-			const response = await fetch('/api/monitors');
-			if (!response.ok) throw new Error('Failed to load monitors');
-			monitors = await response.json();
+			const [monitorsResponse, groupsResponse] = await Promise.all([
+				fetch('/api/monitors'),
+				fetch('/api/groups')
+			]);
+			if (!monitorsResponse.ok) throw new Error('Failed to load monitors');
+			monitors = await monitorsResponse.json();
+			if (groupsResponse.ok) {
+				groups = await groupsResponse.json();
+			}
 			error = '';
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Failed to load monitors';
@@ -140,11 +169,134 @@
 				</div>
 			</Card>
 		{:else}
-			<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-				{#each monitors as monitor (monitor.id)}
-					<MonitorCard {monitor} onDelete={handleDelete} />
-				{/each}
+			<div class="mb-4 flex justify-end">
+				<div class="inline-flex rounded-lg border border-gray-200 bg-white p-0.5 text-sm">
+					<button
+						type="button"
+						onclick={() => setView('cards')}
+						aria-pressed={view === 'cards'}
+						class="rounded-md px-3 py-1.5 font-medium transition-colors {view === 'cards'
+							? 'bg-gray-100 text-gray-900'
+							: 'text-gray-600 hover:text-gray-900'}"
+					>
+						Cards
+					</button>
+					<button
+						type="button"
+						onclick={() => setView('table')}
+						aria-pressed={view === 'table'}
+						class="rounded-md px-3 py-1.5 font-medium transition-colors {view === 'table'
+							? 'bg-gray-100 text-gray-900'
+							: 'text-gray-600 hover:text-gray-900'}"
+					>
+						Table
+					</button>
+				</div>
 			</div>
+
+			{#if view === 'cards'}
+				<div class="space-y-8">
+					{#each sections as section (section.groupId ?? 'ungrouped')}
+						<section>
+							<div class="mb-3 flex items-center justify-between">
+								<h2 class="text-base font-semibold text-gray-900">{section.name}</h2>
+								<span class="text-sm text-gray-500">{section.monitors.length} monitors</span>
+							</div>
+							<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+								{#each section.monitors as monitor (monitor.id)}
+									<MonitorCard {monitor} onDelete={handleDelete} />
+								{/each}
+							</div>
+						</section>
+					{/each}
+				</div>
+			{:else}
+				<div class="space-y-8">
+					{#each sections as section (section.groupId ?? 'ungrouped')}
+						<Card padding="none" class="overflow-hidden">
+							<div class="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+								<h2 class="text-base font-semibold text-gray-900">{section.name}</h2>
+								<span class="text-sm text-gray-500">{section.monitors.length} monitors</span>
+							</div>
+							<div class="overflow-x-auto">
+								<table class="min-w-full divide-y divide-gray-200 text-sm">
+									<thead class="bg-gray-50">
+										<tr>
+											<th
+												scope="col"
+												class="px-4 py-2 text-left text-xs font-medium tracking-wide text-gray-500 uppercase"
+												>Name</th
+											>
+											<th
+												scope="col"
+												class="px-4 py-2 text-left text-xs font-medium tracking-wide text-gray-500 uppercase"
+												>URL</th
+											>
+											<th
+												scope="col"
+												class="px-4 py-2 text-left text-xs font-medium tracking-wide text-gray-500 uppercase"
+												>Status</th
+											>
+											<th
+												scope="col"
+												class="px-4 py-2 text-right text-xs font-medium tracking-wide text-gray-500 uppercase"
+												>Uptime 24h</th
+											>
+											<th
+												scope="col"
+												class="px-4 py-2 text-right text-xs font-medium tracking-wide text-gray-500 uppercase"
+												>Response</th
+											>
+											<th
+												scope="col"
+												class="px-4 py-2 text-left text-xs font-medium tracking-wide text-gray-500 uppercase"
+												>Last check</th
+											>
+											<th scope="col" class="px-4 py-2"><span class="sr-only">Actions</span></th>
+										</tr>
+									</thead>
+									<tbody class="divide-y divide-gray-100 bg-white">
+										{#each section.monitors as monitor (monitor.id)}
+											<tr class="hover:bg-gray-50">
+												<td class="px-4 py-3 font-medium whitespace-nowrap text-gray-900"
+													>{monitor.name}</td
+												>
+												<td class="px-4 py-3 text-gray-500"
+													>{getDisplayUrl(getFirstStepUrl(monitor.script))}</td
+												>
+												<td class="px-4 py-3"><Badge status={monitor.current_status} /></td>
+												<td class="px-4 py-3 text-right whitespace-nowrap text-gray-900"
+													>{formatUptime(monitor.uptime_24h)}</td
+												>
+												<td class="px-4 py-3 text-right whitespace-nowrap text-gray-900"
+													>{formatResponseTime(monitor.last_check?.response_time_ms ?? null)}</td
+												>
+												<td class="px-4 py-3 whitespace-nowrap text-gray-500"
+													>{formatTime(monitor.last_check?.checked_at ?? null)}</td
+												>
+												<td class="px-4 py-3">
+													<div class="flex items-center justify-end gap-1">
+														<IconButton
+															icon="edit"
+															href={`/monitors/${monitor.id}/edit`}
+															label="Edit monitor"
+														/>
+														<IconButton
+															icon="delete"
+															onclick={() => handleDelete(monitor.id)}
+															label="Delete monitor"
+														/>
+													</div>
+												</td>
+											</tr>
+										{/each}
+									</tbody>
+								</table>
+							</div>
+						</Card>
+					{/each}
+				</div>
+			{/if}
 		{/if}
 	</Container>
 </AppShell>

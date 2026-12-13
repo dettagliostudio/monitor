@@ -389,3 +389,7 @@ Added a default notification channel applied to new monitors.
 - `MonitorForm.svelte` preselects the default channel for new monitors, fed by `src/routes/monitors/new/+page.server.ts`.
 - Production: Telegram webhook channel set as default and linked to all existing monitors.
 
+Grouped dashboard monitors by group and added a table view.
+- Added `src/lib/utils/monitor-view.ts` with `groupMonitorsByGroup` (display order, empty groups skipped, ungrouped trailing section) and URL helpers, tested in `monitor-view.test.ts`.
+- `src/routes/+page.svelte` loads `/api/groups`, renders sections in both views and adds a Cards/Table switch persisted in localStorage.
+
