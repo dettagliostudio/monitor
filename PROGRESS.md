@@ -393,3 +393,13 @@ Grouped dashboard monitors by group and added a table view.
 - Added `src/lib/utils/monitor-view.ts` with `groupMonitorsByGroup` (display order, empty groups skipped, ungrouped trailing section) and URL helpers, tested in `monitor-view.test.ts`.
 - `src/routes/+page.svelte` loads `/api/groups`, renders sections in both views and adds a Cards/Table switch persisted in localStorage.
 
+Limited default Telegram notifications to down events.
+- `createDefaultNotifications` in `src/lib/types/notification.ts` now subscribes to `down` only; test updated in `notification.test.ts`.
+- `src/lib/components/MonitorNotificationConfig.svelte` toggles new subscriptions with `down` only.
+- Production: existing Telegram links on all monitors changed from `down,up` to `down`.
+
+Sent Telegram recovery notifications only when a monitor returns from down.
+- Added `src/lib/server/notifications/rules.ts` with `shouldNotifyChannel`: `up` fires only when the previous status was `down`; tested in `rules.test.ts`. The filter moved out of `index.ts`.
+- Default and form subscriptions are `down,up` again; the first-check `up` is blocked by the rule above.
+- Production: Telegram links on all monitors set to `down,up`.
+

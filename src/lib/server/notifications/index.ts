@@ -18,6 +18,7 @@ import { sendSlackNotification } from './slack';
 import { sendDiscordNotification } from './discord';
 import { sendWebhookNotification } from './webhook';
 import { sendWebPushNotifications } from './webpush';
+import { shouldNotifyChannel } from './rules';
 
 interface SendNotificationsResult {
 	sent: number;
@@ -42,7 +43,7 @@ export async function sendNotifications(
 	const result: SendNotificationsResult = { sent: 0, failed: 0, errors: [] };
 
 	const sendPromises = channels
-		.filter((channel) => shouldNotify(channel, newStatus, incident))
+		.filter((channel) => shouldNotifyChannel(channel, oldStatus, newStatus, incident))
 		.map(async (channel) => {
 			try {
 				const sendResult = await sendToChannel(db, channel, payload, applicationServerUrl);
@@ -63,32 +64,6 @@ export async function sendNotifications(
 	await Promise.allSettled(sendPromises);
 
 	return result;
-}
-
-function shouldNotify(
-	channel: NotificationChannel & { notify_on: string; downtime_threshold_s: number },
-	newStatus: MonitorStatus,
-	incident: Incident | null
-): boolean {
-	if (!channel.active) {
-		return false;
-	}
-
-	const notifyOn = channel.notify_on.split(',').map((s) => s.trim());
-	if (!notifyOn.includes(newStatus)) {
-		return false;
-	}
-
-	if (newStatus === 'down' && channel.downtime_threshold_s > 0 && incident) {
-		const downtimeSeconds = Math.floor(
-			(Date.now() - new Date(incident.created_at).getTime()) / 1000
-		);
-		if (downtimeSeconds < channel.downtime_threshold_s) {
-			return false;
-		}
-	}
-
-	return true;
 }
 
 function buildPayload(
