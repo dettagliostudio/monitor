@@ -101,6 +101,8 @@ Authentication
 - /api/cron: requires CRON_SECRET env var, validates X-Cron-Secret header (internal scheduled handler only)
 - Browser must never call /api/cron or hold CRON_SECRET; dashboard uses /api/checks/run (session auth)
 - Shared check run logic: src/lib/server/checks/run-all.ts (used by cron and checks/run)
+- Down alerts need DOWN_CONFIRMATION_CHECKS (3) consecutive failures; confirmedStatus() in notifications/rules.ts derives status from newest-first history
+- Notifications fire only on confirmed status changes; the dashboard still shows raw per-check status
 - /api/status: requires auth (returns all monitors, use /api/public/status for public data)
 - CRON_SECRET: required secret for cron, set via `wrangler secret put CRON_SECRET`
 

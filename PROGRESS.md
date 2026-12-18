@@ -403,3 +403,11 @@ Sent Telegram recovery notifications only when a monitor returns from down.
 - Default and form subscriptions are `down,up` again; the first-check `up` is blocked by the rule above.
 - Production: Telegram links on all monitors set to `down,up`.
 
+
+Required three consecutive failed checks before sending down alerts and filled URL and error in notifications.
+- Added `confirmedStatus` and `DOWN_CONFIRMATION_CHECKS` in `src/lib/server/notifications/rules.ts`, tested in `rules.test.ts`.
+- `src/lib/server/checks/run-all.ts` reads the last few checks and notifies only confirmed status changes.
+- Extracted `buildPayload` to `src/lib/server/notifications/payload.ts` with `payload.test.ts`; URL comes from `request.url` and error and response time are now passed through.
+- `src/lib/server/notifications/webhook.ts` escapes variables for JSON body templates, tested in `webhook.test.ts`.
+- `src/lib/server/notifications/index.ts` takes the check result as a parameter.
+- Production: not yet deployed.
