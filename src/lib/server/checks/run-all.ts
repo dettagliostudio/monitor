@@ -1,13 +1,13 @@
 import {
 	getActiveMonitors,
 	insertCheck,
-	getLastCheck,
+	getRecentChecks,
 	cleanupOldChecks
 } from '$lib/server/db/monitors';
 import { runCheck } from '$lib/server/checkers';
 import { sendNotifications } from '$lib/server/notifications';
+import { confirmedStatus, DOWN_CONFIRMATION_CHECKS } from '$lib/server/notifications/rules';
 import { aggregateDailyStatus, cleanupOldDailyStatus } from '$lib/server/db/status';
-import type { MonitorStatus } from '$lib/types/monitor';
 
 export type RunAllChecksResult =
 	| { message: string; checked: 0 }
@@ -28,8 +28,8 @@ export async function runAllActiveChecks(db: D1Database): Promise<RunAllChecksRe
 
 	const results = await Promise.allSettled(
 		monitors.map(async (monitor) => {
-			const lastCheck = await getLastCheck(db, monitor.id);
-			const previousStatus: MonitorStatus | null = lastCheck?.status ?? null;
+			const recentChecks = await getRecentChecks(db, monitor.id, DOWN_CONFIRMATION_CHECKS);
+			const history = recentChecks.map((check) => check.status);
 
 			const result = await runCheck(monitor);
 			await insertCheck(
@@ -42,15 +42,19 @@ export async function runAllActiveChecks(db: D1Database): Promise<RunAllChecksRe
 				null // checked_from - could add colo info later
 			);
 
-			// Send notifications on status change
-			if (previousStatus !== result.status) {
+			const previousStatus = confirmedStatus(history);
+			const status = confirmedStatus([result.status, ...history]);
+
+			// Send notifications on confirmed status change
+			if (status && previousStatus !== status) {
 				try {
 					await sendNotifications(
 						db,
 						monitor,
 						previousStatus,
-						result.status,
+						status,
 						null, // incident tracking to be implemented
+						result,
 						'mailto:admin@pingflare.app'
 					);
 				} catch (err) {

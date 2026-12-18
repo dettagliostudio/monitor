@@ -7,6 +7,20 @@ export type SubscribedChannel = NotificationChannel & {
 	downtime_threshold_s: number;
 };
 
+export const DOWN_CONFIRMATION_CHECKS = 3;
+
+// A run of failed checks counts as "down" only once it is long enough; shorter
+// runs are ignored, so they trigger neither a down nor a recovery notification.
+export function confirmedStatus(newestFirst: MonitorStatus[]): MonitorStatus | null {
+	let failures = 0;
+	for (const status of newestFirst) {
+		if (status !== 'down') return status;
+		failures++;
+		if (failures === DOWN_CONFIRMATION_CHECKS) return 'down';
+	}
+	return null;
+}
+
 // "up" is only a recovery signal: it fires when a monitor comes back from "down",
 // never on the first check or on a repeated "up".
 export function shouldNotifyChannel(

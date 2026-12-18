@@ -16,9 +16,16 @@ export async function sendWebhookNotification(
 		'{{incident_duration}}': payload.incidentDuration?.toString() ?? ''
 	};
 
+	const headers: Record<string, string> = {
+		'Content-Type': 'application/json',
+		...config.headers
+	};
+	const isJson = headers['Content-Type'].includes('json');
+
 	let body: string;
 	if (config.bodyTemplate) {
-		body = substituteVariables(config.bodyTemplate, variables);
+		// Error messages contain quotes, which would otherwise break a JSON template
+		body = substituteVariables(config.bodyTemplate, isJson ? escapeForJson(variables) : variables);
 	} else {
 		body = JSON.stringify({
 			monitor_name: payload.monitorName,
@@ -32,11 +39,6 @@ export async function sendWebhookNotification(
 			incident_duration: payload.incidentDuration
 		});
 	}
-
-	const headers: Record<string, string> = {
-		'Content-Type': 'application/json',
-		...config.headers
-	};
 
 	Object.keys(headers).forEach((key) => {
 		headers[key] = substituteVariables(headers[key], variables);
@@ -68,4 +70,10 @@ function substituteVariables(template: string, variables: Record<string, string>
 		result = result.replaceAll(key, value);
 	}
 	return result;
+}
+
+function escapeForJson(variables: Record<string, string>): Record<string, string> {
+	return Object.fromEntries(
+		Object.entries(variables).map(([key, value]) => [key, JSON.stringify(value).slice(1, -1)])
+	);
 }

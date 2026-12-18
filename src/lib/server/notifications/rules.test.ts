@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'bun:test';
-import { shouldNotifyChannel, type SubscribedChannel } from './rules';
+import { confirmedStatus, shouldNotifyChannel, type SubscribedChannel } from './rules';
 import type { Incident } from '$lib/types/status';
 
 function channel(overrides: Partial<SubscribedChannel> = {}): SubscribedChannel {
@@ -49,5 +49,23 @@ describe('shouldNotifyChannel', () => {
 		const incident = { created_at: '2026-01-01T10:08:00Z' } as Incident;
 		const withThreshold = channel({ downtime_threshold_s: 300 });
 		expect(shouldNotifyChannel(withThreshold, 'up', 'down', incident, NOW)).toBe(false);
+	});
+});
+
+describe('confirmedStatus', () => {
+	it('should report down after three consecutive failures', () => {
+		expect(confirmedStatus(['down', 'down', 'down', 'up'])).toBe('down');
+	});
+
+	it('should keep the previous status during a shorter run of failures', () => {
+		expect(confirmedStatus(['down', 'down', 'up'])).toBe('up');
+	});
+
+	it('should recover on the first successful check', () => {
+		expect(confirmedStatus(['up', 'down', 'down', 'down'])).toBe('up');
+	});
+
+	it('should be unknown when only a few failures exist', () => {
+		expect(confirmedStatus(['down', 'down'])).toBeNull();
 	});
 });

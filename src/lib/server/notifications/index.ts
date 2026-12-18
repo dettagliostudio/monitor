@@ -19,6 +19,7 @@ import { sendDiscordNotification } from './discord';
 import { sendWebhookNotification } from './webhook';
 import { sendWebPushNotifications } from './webpush';
 import { shouldNotifyChannel } from './rules';
+import { buildPayload, type CheckDetails } from './payload';
 
 interface SendNotificationsResult {
 	sent: number;
@@ -32,6 +33,7 @@ export async function sendNotifications(
 	oldStatus: MonitorStatus | null,
 	newStatus: MonitorStatus,
 	incident: Incident | null,
+	check: CheckDetails,
 	applicationServerUrl: string
 ): Promise<SendNotificationsResult> {
 	const channels = await getChannelsForMonitor(db, monitor.id);
@@ -39,7 +41,7 @@ export async function sendNotifications(
 		return { sent: 0, failed: 0, errors: [] };
 	}
 
-	const payload = buildPayload(monitor, oldStatus, newStatus, incident);
+	const payload = buildPayload(monitor, oldStatus, newStatus, incident, check);
 	const result: SendNotificationsResult = { sent: 0, failed: 0, errors: [] };
 
 	const sendPromises = channels
@@ -64,40 +66,6 @@ export async function sendNotifications(
 	await Promise.allSettled(sendPromises);
 
 	return result;
-}
-
-function buildPayload(
-	monitor: Monitor,
-	oldStatus: MonitorStatus | null,
-	newStatus: MonitorStatus,
-	incident: Incident | null
-): NotificationPayload {
-	let url: string | null = null;
-	try {
-		const script = JSON.parse(monitor.script);
-		if (script.steps?.[0]?.url) {
-			url = script.steps[0].url;
-		}
-	} catch {
-		// Ignore parse errors
-	}
-
-	return {
-		monitorId: monitor.id,
-		monitorName: monitor.name,
-		status: newStatus,
-		previousStatus: oldStatus,
-		url,
-		responseTimeMs: null,
-		errorMessage: null,
-		timestamp: new Date().toISOString(),
-		incidentDuration: incident?.resolved_at
-			? Math.floor(
-					(new Date(incident.resolved_at).getTime() - new Date(incident.created_at).getTime()) /
-						1000
-				)
-			: null
-	};
 }
 
 async function sendToChannel(
